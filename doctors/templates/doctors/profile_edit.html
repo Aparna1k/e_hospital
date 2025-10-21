@@ -1,0 +1,75 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+{% load widget_tweaks %}
+
+{% block dashboard_title %}Edit Doctor Profile{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+    {{ block.super }}
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'doctor_public_profile' username=user.username %}">
+            <i class="fas fa-user-edit me-2"></i>Profile
+        </a>
+    </li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card dashboard-card p-4">
+            <h4 style="color: #2C7A7B;">Professional Information</h4>
+            <hr>
+            {# Action/Method are handled correctly by UpdateView #}
+            <form id="doctor-profile-form" method="post"> 
+                {% csrf_token %}
+                
+                {# Display NON-FIELD ERRORS #}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_username" class="form-label">Username (Read-Only)</label>
+                        <input type="text" class="form-control" id="id_username" value="{{ user.username }}" disabled>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {# Use Django form field for specialization #}
+                        {{ form.specialization.label_tag }}
+                        {% render_field form.specialization class="form-control" %}
+                        {% for error in form.specialization.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {# Use Django form field for license_number #}
+                        {{ form.license_number.label_tag }}
+                        {% render_field form.license_number class="form-control" %}
+                        {% for error in form.license_number.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {# Use Django form field for contact_number #}
+                        {{ form.contact_number.label_tag }}
+                        {% render_field form.contact_number class="form-control" %}
+                        {% for error in form.contact_number.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_facility" class="form-label">Facility Name (Read-Only)</label>
+                    <input type="text" class="form-control" id="id_facility" name="facility_name" value="Central E-Hospital" disabled>
+                </div>
+
+                <div class="mb-3">
+                    {# Use Django form field for bio #}
+                    {{ form.bio.label_tag }}
+                    {% render_field form.bio class="form-control" rows="4" %}
+                    {% for error in form.bio.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-save me-2"></i>Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock dashboard_content %}

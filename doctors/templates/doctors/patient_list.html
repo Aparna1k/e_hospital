@@ -1,0 +1,63 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+
+{% block dashboard_title %}My Patient List{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+    {{ block.super }}
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'patient_list' %}">
+            <i class="fas fa-user-injured me-2"></i>My Patient List
+        </a>
+    </li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<h3 style="color: #2C7A7B;">Active Patients</h3>
+<p class="text-muted">List of patients you have appointments or records for.</p>
+
+<div class="card dashboard-card p-4 mt-4">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Date of Birth</th>
+                    <th>Last Visit</th>
+                    <th>Allergies</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>{{ patient.user.get_full_name|default:patient.user.username }}</td>
+                    <td>{{ patient.date_of_birth|date:"Y-m-d"|default:"N/A" }}</td>
+                    
+                    <!-- This uses the 'last_visit' annotation created in your PatientListView -->
+                    <td>
+                        {% if patient.last_visit %}
+                            {{ patient.last_visit|date:"Y-m-d" }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td> 
+                    
+                    <td>{{ patient.allergies|default:"None known" }}</td>
+                    <td>
+                        <!-- NOTE: Ensure you have a URL pattern named 'doctor_view_patient_record' -->
+                        <a href="{% url 'doctor_view_patient_record' pk=patient.pk %}" class="btn btn-sm btn-info text-white me-1"><i class="fas fa-folder-open"></i> Records</a>
+                        
+                        <!-- Passes the patient ID to the prescription form -->
+                        <a href="{% url 'e_prescribe_form' %}?patient_id={{ patient.pk }}" class="btn btn-sm btn-success"><i class="fas fa-file-medical"></i> Prescribe</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No active patients found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock dashboard_content %}

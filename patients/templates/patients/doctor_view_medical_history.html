@@ -1,0 +1,79 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+{% load humanize %}
+
+{% block dashboard_title %}Record: {{ target_patient.user.get_full_name|default:target_patient.user.username }}{% endblock dashboard_title %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm p-4">
+            <h4 class="mb-3" style="color: #2C7A7B;">Patient Overview ({{ target_patient.user.username }})</h4>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <p><strong>Date of Birth:</strong> {{ target_patient.date_of_birth|date:"M d, Y"|default:"N/A" }}</p>
+                    <p><strong>Blood Type:</strong> {{ target_patient.blood_type|default:"N/A" }}</p>
+                    <p><strong>Gender:</strong> {{ target_patient.gender|default:"N/A" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Contact:</strong> {{ target_patient.contact_number|default:"N/A" }}</p>
+                    <p><strong>Insurance ID:</strong> {{ target_patient.insurance_id|default:"N/A" }}</p>
+                    <p><strong>Emergency Contact:</strong> {{ target_patient.emergency_contact_number|default:"N/A" }}</p>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+
+            <!-- Medical Records History -->
+            <h5 class="mt-4 border-bottom pb-2">Medical Records History</h5>
+            {% if medical_records %}
+                <div class="accordion" id="medicalRecordsAccordion">
+                    {% for record in medical_records %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ record.pk }}">
+                                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ record.pk }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="collapse{{ record.pk }}">
+                                    Record: {{ record.title }} ({{ record.record_date|date:"M d, Y" }}) - Doctor: {{ record.doctor.get_full_name|default:record.doctor.username }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ record.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ record.pk }}" data-bs-parent="#medicalRecordsAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Diagnosis:</strong> {{ record.diagnosis|linebreaksbr }}</p>
+                                    <p><strong>Notes:</strong> {{ record.notes|linebreaksbr }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No medical records found for this patient.</p>
+            {% endif %}
+
+            <hr class="my-4">
+            
+            <!-- Prescription History -->
+            <h5 class="mt-4 border-bottom pb-2">Prescription History</h5>
+            {% if prescriptions %}
+                <ul class="list-group">
+                    {% for rx in prescriptions %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ rx.medication_name }} ({{ rx.dosage }})</strong>
+                                <br><small class="text-muted">Prescribed on {{ rx.date_prescribed|date:"M d, Y" }} by {{ rx.doctor.get_full_name|default:rx.doctor.username }}</small>
+                            </div>
+                            <!-- NOTE: Assuming 'prescription_detail' URL requires a PK -->
+                            <a href="{% url 'prescription_detail' pk=rx.pk %}" class="btn btn-sm btn-outline-primary">View Rx</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No prescriptions found for this patient.</p>
+            {% endif %}
+
+            <div class="mt-5 text-center">
+                <!-- NOTE: You may need to replace 'target_patient.pk' with the actual PK argument needed for 'e_prescribe_form' if it's patient-specific -->
+                <a href="{% url 'e_prescribe_form' %}?patient_id={{ target_patient.pk }}" class="btn btn-success me-2"><i class="fas fa-file-medical me-2"></i> Issue New Prescription</a>
+                <a href="{% url 'doctor_dashboard' %}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i> Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock dashboard_content %}

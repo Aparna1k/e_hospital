@@ -1,0 +1,76 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+
+{% load static %}
+
+{% block dashboard_title %}My E-Prescriptions{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'appointment_list' %}">
+        <i class="fas fa-calendar-check me-2"></i> My Appointments
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'medical_history' %}">
+        <i class="fas fa-history me-2"></i> Medical History
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'invoice_list' %}">
+        <i class="fas fa-file-invoice-dollar me-2"></i> Billing & Payments
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'health_resource' %}">
+        <i class="fas fa-graduation-cap me-2"></i> Educational Resources
+    </a>
+</li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<div class="card shadow-sm p-4">
+    <h2 class="h4 mb-4" style="color: #2C7A7B;"><i class="fas fa-capsules me-2"></i> Your E-Prescription History</h2>
+
+    {% if prescriptions %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date Issued</th>
+                        <th>Prescribing Doctor</th>
+                        <th>Medication</th>
+                        <th>Dosage</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prescription in prescriptions %}
+                    <tr>
+                        <td>{{ prescription.date_prescribed|date:"M d, Y" }} at {{ prescription.date_prescribed|time:"g:i A" }}</td>
+                        <td>Dr. {{ prescription.doctor.get_full_name|default:prescription.doctor.username }}</td>
+                        <td>{{ prescription.medication_name }}</td>
+                        <td>{{ prescription.dosage }}</td>
+                        <td>
+                            <!-- Reusing the existing doctor detail URL for the prescription detail. Ensure 'prescription_detail' is defined in your urls.py for doctors/patients. -->
+                            <a href="{% url 'prescription_detail' pk=prescription.pk %}" class="btn btn-sm btn-outline-primary">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center mt-3 p-4">
+            <i class="fas fa-file-alt fa-3x mb-3 text-secondary"></i>
+            <p class="h5">No Electronic Prescriptions Found</p>
+            <p class="mb-0">Your doctor has not issued any electronic prescriptions to your profile yet. Please contact your physician if you believe this is an error.</p>
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'dashboard_patient' %}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i> Back to Dashboard</a>
+    </div>
+</div>
+{% endblock dashboard_content %}

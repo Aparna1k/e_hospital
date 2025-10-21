@@ -1,0 +1,79 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+{% load widget_tweaks %}
+
+{% block dashboard_title %}Edit Patient Profile{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+    {{ block.super }}
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'patient_public_profile' username=user.username %}">
+            <i class="fas fa-user-edit me-2"></i>Profile
+        </a>
+    </li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card dashboard-card p-4">
+            <h4 style="color: #2C7A7B;">Basic Information</h4>
+            <hr>
+            {# ACTION and METHOD are now CORRECTLY handled by the UpdateView #}
+            <form id="patient-profile-form" method="post"> 
+                {% csrf_token %}
+                
+                {# Display NON-FIELD ERRORS #}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                {# USER FIELDS (Read-Only/Manual Fields - Better handled by a custom form/model mixin) #}
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username (Read-Only)</label>
+                    <input type="text" class="form-control" id="id_username" value="{{ user.username }}" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_email" class="form-label">Email (Read-Only)</label>
+                    <input type="email" class="form-control" id="id_email" value="{{ user.email|default:'' }}" disabled>
+                    <small class="form-text text-muted">To change your email, please update your main user account.</small>
+                </div>
+
+                <h4 class="mt-4" style="color: #2C7A7B;">Medical Details</h4>
+                <hr>
+                
+                {# PATIENTPROFILE FIELDS (Rendered using form object) #}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.date_of_birth.label_tag }}
+                        {% render_field form.date_of_birth class="form-control" %}
+                        {% for error in form.date_of_birth.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.contact_number.label_tag }}
+                        {% render_field form.contact_number class="form-control" %}
+                        {% for error in form.contact_number.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.blood_type.label_tag }}
+                        {% render_field form.blood_type class="form-control" %}
+                        {% for error in form.blood_type.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.allergies.label_tag }}
+                    {% render_field form.allergies class="form-control" rows="3" %}
+                    {% for error in form.allergies.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-save me-2"></i>Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock dashboard_content %}

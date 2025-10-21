@@ -1,0 +1,73 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background-color: #2C7A7B;">
+    <div class="container-fluid">
+        <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand me-auto" href="{% url 'landing' %}">
+            <i class="fas fa-hospital me-2"></i> E-Hospitality
+        </a>
+        
+        <div class="d-flex align-items-center">
+            <span class="navbar-text text-white me-3 d-none d-md-block">
+                Welcome, {{ user.get_full_name|default:user.username }} ({{ user.role }})
+            </span>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-sign-out-alt me-1"></i> Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == user.get_dashboard_url %}active{% endif %}" aria-current="page" href="{{ user.get_dashboard_url }}">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard Home
+                        </a>
+                    </li>
+                    
+                    {% block sidebar_items %}
+                    {% endblock sidebar_items %}
+                </ul>
+
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Account</span>
+                </h6>
+                <ul class="nav flex-column mb-2">
+                    <li class="nav-item">
+                        {% if user.role == 'PATIENT' %}
+                        <a class="nav-link" href="{% url 'patient_profile_edit' %}">
+                            <i class="fas fa-user-edit me-2"></i> Edit Profile
+                        </a>
+                        {% elif user.role == 'DOCTOR' %}
+                        <a class="nav-link" href="{% url 'doctor_profile_edit' %}">
+                            <i class="fas fa-user-edit me-2"></i> Edit Profile
+                        </a>
+                        {% endif %}
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">{% block dashboard_title %}{% endblock dashboard_title %}</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    {% block dashboard_actions %}
+                    {% endblock dashboard_actions %}
+                </div>
+            </div>
+
+            {% block dashboard_content %}
+            {% endblock dashboard_content %}
+        </main>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,79 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+{% load widget_tweaks %}
+
+{% block dashboard_title %}E-Prescribe{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+    {{ block.super }}
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'e_prescribe_form' %}">
+            <i class="fas fa-file-medical me-2"></i>E-Prescribe Form
+        </a>
+    </li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card dashboard-card p-4">
+            <h4 style="color: #2C7A7B;">Issue New Prescription</h4>
+            <hr>
+            
+            <form id="e-prescribe-form" method="post" action="{% url 'e_prescribe_form' %}"> 
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Please correct the errors below:</strong>
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li><strong>{{ field|capfirst }}:</strong> {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    {{ form.patient.label_tag }}
+                    {% render_field form.patient class="form-control" %}
+                    
+                    {% for error in form.patient.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                    <small class="form-text text-muted">Select the patient who will receive this prescription.</small>
+                </div>
+                
+                <h5 class="mt-4" style="color: #4A5568;">Medication Details</h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.medication_name.label_tag }}
+                        {% render_field form.medication_name class="form-control" required="" %}
+                        {% for error in form.medication_name.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        {{ form.dosage.label_tag }}
+                        {% render_field form.dosage class="form-control" required="" %}
+                        {% for error in form.dosage.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.instructions.label_tag }}
+                    {% render_field form.instructions class="form-control" rows="4" required="" %}
+                    {% for error in form.instructions.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 py-2 mt-4"><i class="fas fa-paper-plane me-2"></i>Send E-Prescription</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock dashboard_content %}

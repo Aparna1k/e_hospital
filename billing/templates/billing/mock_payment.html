@@ -1,0 +1,93 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mock Payment Gateway{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6 p-4" style="background-color: white; border-radius: 0.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        
+        <h2 class="text-center mb-4" style="color: #2C7A7B;">
+            <i class="fas fa-credit-card me-2"></i> Mock Payment Gateway
+        </h2>
+        
+        <div class="alert alert-info text-center" role="alert">
+            **Invoice #{{ invoice.id }}** for **{{ patient }}**
+        </div>
+
+        <div class="card p-3 mb-4 bg-light">
+            <h4 class="text-center mb-0">Total Amount Due: <span class="text-danger fw-bold">${{ amount }}</span></h4>
+        </div>
+
+        <form id="mock-payment-form" method="post" action="{% url 'mock_payment' invoice.id %}">
+            {% csrf_token %}
+            
+            <h5 class="mt-4 mb-3">Payment Information</h5>
+
+            <div class="mb-3">
+                <label for="id_card_number" class="form-label">Card Number</label>
+                <input type="text" class="form-control" id="id_card_number" value="4111 1111 1111 1111" disabled>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="id_expiry" class="form-label">Expiry Date</label>
+                    <input type="text" class="form-control" id="id_expiry" value="12/28" disabled>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="id_cvc" class="form-label">CVC</label>
+                    <input type="text" class="form-control" id="id_cvc" value="123" disabled>
+                </div>
+            </div>
+
+            <input type="hidden" name="method" id="id_method" value="CARD">
+
+            <button type="submit" class="btn btn-success w-100 py-3 mt-4">
+                <i class="fas fa-lock me-2"></i> Pay ${{ amount }} Securely
+            </button>
+        </form>
+        
+        <p class="text-center mt-3">
+            <a href="{% url 'patient_dashboard' %}" class="btn btn-link">Cancel and Return to Dashboard</a>
+        </p>
+
+        <script>
+            // --- Sample JavaScript (Handles API Submission) ---
+            document.getElementById('mock-payment-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const form = e.target;
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': data['csrfmiddlewaretoken'],
+                        // Include JWT token here for actual production API usage
+                    },
+                    body: JSON.stringify({
+                        method: data['method'] 
+                    })
+                })
+                .then(response => response.json().then(res => {
+                    if (!response.ok) {
+                        alert('Payment Failed: ' + (res.detail || res.message || JSON.stringify(res)));
+                        return Promise.reject(res);
+                    }
+                    return res;
+                }))
+                .then(data => {
+                    alert(`Payment successful! Transaction ID: ${data.transaction_id}`);
+                    window.location.href = "{% url 'patient_dashboard' %}"; // Redirect after success
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // Remain on the page to fix the issue
+                });
+            });
+        </script>
+
+    </div>
+</div>
+{% endblock content %}

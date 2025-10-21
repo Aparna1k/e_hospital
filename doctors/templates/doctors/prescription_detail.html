@@ -1,0 +1,61 @@
+{% extends "core/base.html" %} 
+{% load static %}
+
+{% block title %}Prescription #{{ prescription.pk }}{% endblock title %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card p-5 shadow-lg border-success border-3">
+                <h2 class="mb-4 text-success text-center">
+                    <i class="fas fa-check-circle me-2"></i> E-Prescription Sent Successfully
+                </h2>
+                <hr>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h4>Patient Details</h4>
+                        <p><strong>Name:</strong> {{ prescription.patient.user.get_full_name|default:prescription.patient.user.username|default:"N/A" }}</p>
+                        <p><strong>Date Issued:</strong> {{ prescription.date_prescribed|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h4>Prescribing Doctor</h4>
+                        <p><strong>Dr.:</strong> {{ prescription.doctor.get_full_name|default:prescription.doctor.username }}</p>
+                        <p><strong>Prescription ID:</strong> #{{ prescription.pk }}</p>
+                    </div>
+                </div>
+
+                <h4 class="mt-4" style="color: #2C7A7B;">Medication Details</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Medication Name</th>
+                                <th>Dosage</th>
+                                <th>Instructions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ prescription.medication_name|default:"Not specified" }}</td>
+                                <td>{{ prescription.dosage|default:"N/A" }}</td>
+                                <td>{{ prescription.instructions|default:"Take as directed." }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <a href="{% url 'e_prescribe_form' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-plus me-2"></i> Issue Another Prescription
+                    </a>
+                    <a href="{% url 'doctor_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i> Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,81 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+
+{% block dashboard_title %}Issued Prescriptions{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+    {{ block.super }}
+    <li class="nav-item">
+        <a class="nav-link active" href="{% url 'prescription_list' %}">
+            <i class="fas fa-file-signature me-2"></i>Prescription History
+        </a>
+    </li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 style="color: #2C7A7B;" class="mb-0">
+        <i class="fas fa-file-prescription me-2"></i> Your E-Prescription History
+    </h3>
+    <a href="{% url 'e_prescribe_form' %}" class="btn btn-success shadow-sm">
+        <i class="fas fa-plus-circle me-2"></i> Issue New Prescription
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if prescriptions %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="text-uppercase text-secondary" scope="col">Date Issued</th>
+                        <th class="text-uppercase text-secondary" scope="col">Patient Name</th>
+                        <th class="text-uppercase text-secondary" scope="col">Medication</th>
+                        <th class="text-uppercase text-secondary" scope="col">Dosage</th>
+                        <th class="text-uppercase text-secondary" scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prescription in prescriptions %}
+                    <tr>
+                        <!-- Format date and time clearly -->
+                        <td>
+                            <strong>{{ prescription.date_prescribed|date:"M d, Y" }}</strong>
+                            <div class="text-muted small">{{ prescription.date_prescribed|date:"H:i A" }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'doctor_view_patient_record' pk=prescription.patient.pk %}" class="text-decoration-none fw-bold text-info">
+                                {{ prescription.patient.user.get_full_name|default:prescription.patient.user.username }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary fw-bold p-2">{{ prescription.medication_name }}</span>
+                        </td>
+                        <td class="text-wrap" style="max-width: 150px;">{{ prescription.dosage }}</td>
+                        <td>
+                            <a href="{% url 'prescription_detail' pk=prescription.pk %}" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-eye me-1"></i> View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Improved Empty State -->
+        <div class="p-5 text-center">
+            <i class="fas fa-book-medical fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">No Prescription History Found</h5>
+            <p class="text-secondary">You haven't issued any electronic prescriptions yet.</p>
+            <a href="{% url 'e_prescribe_form' %}" class="btn btn-success mt-3">
+                <i class="fas fa-plus-circle me-2"></i> Issue Your First Prescription
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Removed the redundant 'Issue New Prescription' button from the bottom, as it's now in the header -->
+
+{% endblock dashboard_content %}

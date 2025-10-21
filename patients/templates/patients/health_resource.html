@@ -1,0 +1,67 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+
+{% block dashboard_title %}Educational Resources{% endblock dashboard_title %}
+
+{% block sidebar_items %}
+    {{ block.super }}
+    <li class="nav-item">
+        <a class="nav-link active" href="#">
+            <i class="fas fa-graduation-cap me-2"></i>Educational Resources
+        </a>
+    </li>
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<h3 style="color: #2C7A7B;">Learn More About Your Health</h3>
+<p class="text-muted">Browse articles and guides curated by our medical professionals.</p>
+
+<div class="row g-4">
+    
+    <div class="col-md-6 col-lg-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-primary"><i class="fas fa-book-medical me-2"></i> Diabetes Management</h5>
+                <p class="card-text text-muted small">A comprehensive guide to monitoring blood sugar, diet, and insulin routines.</p>
+                <span class="badge bg-info text-dark">Chronic Care</span>
+                <a href="#" class="btn btn-sm btn-outline-primary mt-3 w-100">Read Article</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-primary"><i class="fas fa-vial me-2"></i> Understanding Your Labs</h5>
+                <p class="card-text text-muted small">Demystify your blood test results: what do those numbers mean for your health?</p>
+                <span class="badge bg-info text-dark">General Wellness</span>
+                <a href="#" class="btn btn-sm btn-outline-primary mt-3 w-100">Read Guide</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-primary"><i class="fas fa-cut me-2"></i> Post-Surgery Recovery</h5>
+                <p class="card-text text-muted small">Essential advice on wound care, pain management, and when to call your doctor.</p>
+                <span class="badge bg-info text-dark">Procedure</span>
+                <a href="#" class="btn btn-sm btn-outline-primary mt-3 w-100">View Protocol</a>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<div class="mt-5">
+    <h4 style="color: #2C7A7B;">Search Resources</h4>
+    <form class="row g-3">
+        <div class="col-sm-9">
+            <input type="text" class="form-control" placeholder="E.g., 'fever management', 'nutrition tips'">
+        </div>
+        <div class="col-sm-3">
+            <button type="submit" class="btn btn-secondary w-100">Search</button>
+        </div>
+    </form>
+</div>
+
+{% endblock dashboard_content %}

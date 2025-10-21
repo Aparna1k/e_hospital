@@ -1,0 +1,34 @@
+{% extends "core/base.html" %} 
+
+{% block title %}{{ patient_profile.user.username|default:"Patient" }}'s Profile{% endblock title %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4 shadow-lg border-0">
+                <h2 class="mb-4 border-bottom pb-2" style="color: #2C7A7B;">
+                    {{ patient_profile.user.username }}'s Profile 
+                </h2>
+                
+                <h4 class="mt-4" style="color: #2C7A7B;">Basic Details</h4>
+                <hr>
+                <p><strong>Date of Birth:</strong> {{ patient_profile.date_of_birth|default:"N/A" }}</p>
+                <p><strong>Contact Number:</strong> {{ patient_profile.contact_number|default:"N/A" }}</p>
+                <p><strong>Email:</strong> {{ patient_profile.user.email|default:"N/A" }}</p>
+                
+                <h4 class="mt-4" style="color: #2C7A7B;">Medical Information</h4>
+                <hr>
+                <p><strong>Blood Type:</strong> {{ patient_profile.blood_type|default:"N/A" }}</p>
+                <p><strong>Known Allergies:</strong> {{ patient_profile.allergies|default:"None specified" }}</p>
+
+            <div>
+            <a href="{% url 'patient_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i> Go to Dashboard
+            </a>
+            </div>    
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

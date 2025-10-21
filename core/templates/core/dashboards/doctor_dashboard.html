@@ -1,0 +1,93 @@
+{% extends "core/dashboards/base_dashboard.html" %}
+{% block dashboard_title %}Doctor Dashboard{% endblock dashboard_title %}
+{% block sidebar_items %}
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'doctor_schedule' %}">
+        <i class="fas fa-calendar-alt me-2"></i> My Schedule
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'patient_list' %}">
+        <i class="fas fa-user-injured me-2"></i> My Patient List
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if 'prescriptions' in request.path %}active{% endif %}" href="{% url 'prescription_list' %}">
+        <i class="fas fa-file-medical me-2"></i> E-Prescriptions
+    </a>
+</li>
+
+{% endblock sidebar_items %}
+
+{% block dashboard_content %}
+<!-- Updated Count Cards with Styling and Link -->
+<div class="row g-4 mb-4">
+    <!-- Patients Scheduled Today Card -->
+    <div class="col-md-6 col-lg-6">
+        <!-- Added a clickable link around the card -->
+        <a href="{% url 'doctor_schedule' %}" class="card dashboard-card border-info p-3 shadow-sm rounded-lg text-decoration-none text-dark d-block h-100 transition-shadow">
+            <h5 class="text-info mb-2">Patients Scheduled Today</h5>
+            <!-- Added fw-bold and mb-0 for better typography -->
+            <p class="h2 fw-bold mb-0">{{ patients_scheduled_today_count }}</p>
+        </a>
+    </div>
+
+    <!-- Total Active Patients Card -->
+    <div class="col-md-6 col-lg-6">
+        <!-- Linked to the full patient list -->
+        <a href="{% url 'patient_list' %}" class="card dashboard-card border-success p-3 shadow-sm rounded-lg text-decoration-none text-dark d-block h-100 transition-shadow">
+            <h5 class="text-success mb-2">Total Active Patients</h5>
+            <p class="h2 fw-bold mb-0">{{ total_active_patients_count }}</p>
+        </a>
+    </div>
+
+    <!-- Records to Sign Card -->
+    
+</div>
+
+<div class="card dashboard-card p-4 mt-4 shadow-lg rounded-lg">
+    <h4 class="mb-3" style="color: #2C7A7B;">Today's Appointments</h4>
+    
+    {% if first_appointment %}
+    <div class="table-responsive">
+        <table class="table table-borderless table-sm">
+            <tr>
+                <td style="width: 150px; color: #555;"><strong>Time:</strong></td>
+                <td class="fw-semibold">{{ first_appointment.start_time|date:"h:i A" }}</td>
+            </tr>
+            <tr>
+                <td style="color: #555;"><strong>Patient:</strong></td>
+                <td>
+                    <!-- Added a link to the patient record for quick access -->
+                    <a href="{% url 'doctor_view_patient_record' pk=first_appointment.patient.pk %}" class="text-decoration-none text-primary fw-semibold">
+                        {{ first_appointment.patient.user.get_full_name|default:first_appointment.patient.user.username }} 
+                    </a>
+                    <span class="text-muted small">(ID: {{ first_appointment.patient.pk }})</span>
+                </td>
+            </tr>
+            <tr>
+                <td style="color: #555;"><strong>Reason:</strong></td>
+                <td>{{ first_appointment.reason|default:"No reason provided." }}</td>
+            </tr>
+        </table>
+    </div>
+    <hr>
+    <div class="d-flex gap-2">
+        <a href="{% url 'doctor_view_patient_record' pk=first_appointment.patient.pk %}" class="btn btn-primary btn-sm shadow-sm">
+            <i class="fas fa-folder-open me-2"></i> Open Record
+        </a>
+        <!-- E-Prescribe link with patient_id pre-filled -->
+        <a href="{% url 'e_prescribe_form' %}?patient_id={{ first_appointment.patient.pk }}" class="btn btn-outline-success btn-sm shadow-sm">
+            <i class="fas fa-file-medical me-2"></i> E-Prescribe
+        </a>
+    </div>
+    {% else %}
+    <div class="p-3 text-center text-muted">
+        <i class="fas fa-check-circle fa-3x mb-3 text-success-emphasis"></i>
+        <p class="lead">Keep your schedule up to date. Ensure smooth patient visits! </p>
+        <a href="{% url 'doctor_schedule' %}" class="btn btn-sm btn-outline-secondary mt-2">View Full Schedule</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock dashboard_content %}

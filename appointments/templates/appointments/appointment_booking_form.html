@@ -1,0 +1,86 @@
+{% extends 'core/dashboards/base_dashboard.html' %} 
+{% load static %}
+{% load widget_tweaks %}
+{% block title %}Book New Appointment{% endblock %}
+
+{% block dashboard_content %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h2 class="m-0 font-weight-bold" style="color: #2C7A7B;">Book New Appointment</h2>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Please select your preferred doctor, date, and time slot.</p>
+            
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+                
+                {# Display NON-FIELD ERRORS (e.g., global validation, time conflict) #}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Booking Error:</strong>
+                        <ul>
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    {{ form.doctor.label_tag }}
+                    {# RENDER_FIELD is safe here because form.doctor is a single field #}
+                    {% render_field form.doctor class="form-control" %}
+                    {% if form.doctor.errors %}<div class="text-danger small mt-1">{{ form.doctor.errors }}</div>{% endif %}
+                </div>
+                
+                <div class="row">
+                    <!-- Start Time (Split Date and Time inputs) -->
+                    <div class="mb-3 col-md-6">
+                        {{ form.start_time.label_tag }}
+                        <div class="row g-2">
+                            <div class="col-6">
+                                {# FIX: Rendering SplitDateTime components directly #}
+                                {{ form.start_time.0 }} 
+                            </div>
+                            <div class="col-6">
+                                {# FIX: Rendering SplitDateTime components directly #}
+                                {{ form.start_time.1 }}
+                            </div>
+                        </div>
+                        {# Check for errors on the whole split field #}
+                        {% if form.start_time.errors %}<div class="text-danger small mt-1">{{ form.start_time.errors }}</div>{% endif %}
+                    </div>
+                    
+                    <!-- End Time (Split Date and Time inputs) -->
+                    <div class="mb-3 col-md-6">
+                        {{ form.end_time.label_tag }}
+                        <div class="row g-2">
+                            <div class="col-6">
+                                {# FIX: Rendering SplitDateTime components directly #}
+                                {{ form.end_time.0 }}
+                            </div>
+                            <div class="col-6">
+                                {# FIX: Rendering SplitDateTime components directly #}
+                                {{ form.end_time.1 }}
+                            </div>
+                        </div>
+                        {# Check for errors on the whole split field #}
+                        {% if form.end_time.errors %}<div class="text-danger small mt-1">{{ form.end_time.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    {{ form.reason.label_tag }}
+                    {# This field is a single textarea, so render_field is fine #}
+                    {% render_field form.reason class="form-control" rows="4" %}
+                    {% if form.reason.errors %}<div class="text-danger small mt-1">{{ form.reason.errors }}</div>{% endif %}
+                </div>
+                
+                <hr>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-calendar-plus me-2"></i> Submit Booking</button>
+                <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </form>
+            
+        </div>
+    </div>
+{% endblock dashboard_content %}
